@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FRT · Check-in Semanal</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--v:#7c3aed;--g:#22d45a;--r:#ef4444;--o:#f97316;--bg:#09090f;--card:#12121e;--brd:#1e1e30;--tx:#e2e2e8;--mt:#8888a0}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;min-height:100dvh}
+.wrap{max-width:420px;margin:0 auto;padding:0 20px 50px}
+
+/* Header */
+.hdr{text-align:center;padding:30px 0 20px}
+.hdr h1{font-family:'Oswald';font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--v),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.hdr .sub{font-family:'Oswald';font-size:11px;color:var(--v);letter-spacing:3px;text-transform:uppercase;opacity:.7;margin-top:2px}
+.hdr p{font-size:13px;color:var(--mt);margin-top:10px;line-height:1.5}
+.hdr .line{width:50px;height:3px;background:linear-gradient(90deg,var(--v),var(--g));border-radius:2px;margin:14px auto 0}
+
+/* Fields */
+.fld{margin-bottom:20px;animation:up .4s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fld:nth-child(2){animation-delay:.05s}.fld:nth-child(3){animation-delay:.1s}
+.fld:nth-child(4){animation-delay:.15s}.fld:nth-child(5){animation-delay:.2s}
+.fld:nth-child(6){animation-delay:.25s}.fld:nth-child(7){animation-delay:.3s}
+.lbl{font-size:12px;font-weight:600;color:var(--mt);display:block;margin-bottom:7px;letter-spacing:.3px}
+select,textarea{width:100%;padding:13px 15px;background:var(--card);border:1.5px solid var(--brd);border-radius:11px;color:var(--tx);font-family:'Source Sans 3';font-size:15px;outline:none;transition:border .2s,box-shadow .2s;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888a0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select:focus,textarea:focus{border-color:var(--v);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+textarea{resize:vertical;min-height:56px}
+textarea::placeholder{color:#444}
+
+/* RPE */
+.rpe-box{background:var(--card);border:1.5px solid var(--brd);border-radius:13px;padding:16px}
+.rpe-top{text-align:center;margin-bottom:10px}
+.rpe-emoji{font-size:30px;display:block;margin-bottom:2px}
+.rpe-num{font-family:'Oswald';font-size:50px;font-weight:700;line-height:1;transition:color .2s}
+.rpe-txt{font-size:11px;color:var(--mt);margin-top:2px}
+input[type=range]{width:100%;height:8px;-webkit-appearance:none;background:var(--brd);border-radius:4px;outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--v);border:3px solid var(--bg);box-shadow:0 2px 10px rgba(124,58,237,.4);cursor:pointer}
+.rpe-sc{display:flex;justify-content:space-between;font-size:10px;color:#555;margin-top:2px}
+
+/* Mood */
+.mood-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.mood-btn{padding:11px 0;background:var(--card);border:1.5px solid var(--brd);border-radius:11px;font-size:22px;cursor:pointer;transition:all .15s;text-align:center}
+.mood-btn:hover{border-color:var(--v);transform:translateY(-2px)}
+.mood-btn.on{background:rgba(124,58,237,.2);border-color:var(--v);transform:scale(1.08);box-shadow:0 0 12px rgba(124,58,237,.25)}
+.mood-lbl{font-size:9px;color:var(--mt);display:block;margin-top:2px}
+
+/* Pain toggle */
+.pain-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pain-btn{padding:13px;background:var(--card);border:1.5px solid var(--brd);border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;color:#888;font-family:'Source Sans 3'}
+.pain-btn.si{background:rgba(239,68,68,.12);border-color:var(--r);color:var(--r)}
+.pain-btn.no{background:rgba(34,212,90,.12);border-color:var(--g);color:var(--g)}
+.pain-detail{margin-top:10px;display:none}
+.pain-detail.show{display:block}
+
+/* Submit */
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--v),#5b21b6);border:none;border-radius:12px;color:#fff;font-family:'Oswald';font-size:17px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(124,58,237,.4)}
+.submit-btn:active{transform:scale(.98)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.submit-btn .shine{position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);animation:shine 3s infinite}
+@keyframes shine{0%{left:-100%}50%{left:100%}100%{left:100%}}
+
+/* States */
+.loading,.success,.error-msg{display:none;text-align:center;padding:40px 20px}
+.loading.show,.success.show,.error-msg.show{display:block}
+.form-area{display:block}
+.form-area.hide{display:none}
+.success .check{width:70px;height:70px;border-radius:50%;background:rgba(34,212,90,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:34px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275) both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success h2{font-family:'Oswald';color:var(--g);font-size:22px;font-weight:700}
+.success p{color:var(--mt);font-size:13px;margin-top:8px;line-height:1.5}
+.spinner{width:36px;height:36px;border:3px solid var(--brd);border-top-color:var(--v);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-msg{color:var(--r)}
+.retry-btn{margin-top:14px;padding:10px 24px;background:var(--card);border:1px solid var(--v);border-radius:8px;color:var(--v);font-size:13px;cursor:pointer;font-family:'Source Sans 3'}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hdr">
+    <h1>FUSIÓN RUNNING TEAM</h1>
+    <div class="sub">Check-in Semanal</div>
+    <p>Completá en 30 segundos para que el profe pueda seguir tu evolución 💪</p>
+    <div class="line"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p style="color:var(--mt);font-size:13px">Enviando...</p>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success" id="success">
+    <div class="check">✅</div>
+    <h2>¡Listo!</h2>
+    <p>Tu check-in fue registrado.<br>¡Seguí corriendo fuerte! 🏃‍♂️💨</p>
+    <button class="retry-btn" onclick="resetForm()" style="margin-top:20px">Enviar otro</button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-msg" id="errorMsg">
+    <p style="font-size:18px;margin-bottom:8px">😕</p>
+    <p>Hubo un error al enviar. Intentá de nuevo.</p>
+    <button class="retry-btn" onclick="showForm()">Reintentar</button>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-area" id="formArea">
+
+    <!-- Nombre -->
+    <div class="fld">
+      <label class="lbl">👤 ¿Quién sos?</label>
+      <input type="text" id="alumno" placeholder="Tu nombre y apellido" 
+        style="width:100%;padding:13px 15px;background:var(--card);border:1.5px solid var(--brd);border-radius:11px;color:var(--tx);font-family:'Source Sans 3';font-size:15px;outline:none">
+    </div>
+
+    <!-- Plan -->
+    <div class="fld">
+      <label class="lbl">🏃 ¿Qué plan estás haciendo?</label>
+      <div class="pain-row" style="grid-template-columns:1fr 1fr 1fr">
+        <button type="button" class="pain-btn" id="planTrail" onclick="setPlan('Trail')" style="font-size:13px">🌿 Trail</button>
+        <button type="button" class="pain-btn" id="planCalle" onclick="setPlan('Calle')" style="font-size:13px">🏙️ Calle</button>
+        <button type="button" class="pain-btn" id="planIni" onclick="setPlan('Iniciación')" style="font-size:13px">🚀 Iniciación</button>
+      </div>
+    </div>
+
+    <!-- RPE -->
+    <div class="fld">
+      <label class="lbl">💪 Esfuerzo de la semana (RPE)</label>
+      <div class="rpe-box">
+        <div class="rpe-top">
+          <span class="rpe-emoji" id="rpeEmoji">💪</span>
+          <div class="rpe-num" id="rpeNum" style="color:var(--o)">5</div>
+          <div class="rpe-txt" id="rpeTxt">Moderado</div>
+        </div>
+        <input type="range" id="rpeSlider" min="1" max="10" value="5" oninput="updateRPE()">
+        <div class="rpe-sc"><span>1 · Muy fácil</span><span>10 · Máximo</span></div>
+      </div>
+    </div>
+
+    <!-- Animo -->
+    <div class="fld">
+      <label class="lbl">✨ Estado de ánimo / energía</label>
+      <div class="mood-row">
+        <button type="button" class="mood-btn" data-val="1" onclick="setMood(1)">😔<span class="mood-lbl">Bajo</span></button>
+        <button type="button" class="mood-btn" data-val="2" onclick="setMood(2)">😐<span class="mood-lbl">Meh</span></button>
+        <button type="button" class="mood-btn on" data-val="3" onclick="setMood(3)">🙂<span class="mood-lbl">Bien</span></button>
+        <button type="button" class="mood-btn" data-val="4" onclick="setMood(4)">😄<span class="mood-lbl">Muy bien</span></button>
+        <button type="button" class="mood-btn" data-val="5" onclick="setMood(5)">🔥<span class="mood-lbl">On fire</span></button>
+      </div>
+    </div>
+
+    <!-- Dolor -->
+    <div class="fld">
+      <label class="lbl">🤕 ¿Tuviste dolor o molestia esta semana?</label>
+      <div class="pain-row">
+        <button type="button" class="pain-btn no" id="painNo" onclick="setPain('NO')">😊 No</button>
+        <button type="button" class="pain-btn" id="painSi" onclick="setPain('SI')">😣 Sí</button>
+      </div>
+      <div class="pain-detail" id="painDetail">
+        <textarea id="dolorDetalle" placeholder="¿Dónde te duele? ¿Qué sentís?" rows="2"></textarea>
+      </div>
+    </div>
+
+    <!-- Comentario -->
+    <div class="fld">
+      <label class="lbl">💬 ¿Algo que quieras contarle al profe? (opcional)</label>
+      <textarea id="comentario" placeholder="Cómo te sentiste, qué necesitás..." rows="2"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <div class="fld">
+      <button class="submit-btn" id="submitBtn" onclick="enviar()">
+        <span class="shine"></span>
+        ENVIAR CHECK-IN ✅
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ╔═══════════════════════════════════════════════════════╗
+// ║  PEGÁ ACÁ TU URL DE APPS SCRIPT                     ║
+// ╚═══════════════════════════════════════════════════════╝
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzrL5p6QMoTr3YXDUBcX1oqJi281aRJY0ZzPcxgJfJBArsvfi8lecC88rP5BUDK0J37zw/exec";
+
+let currentMood = 3;
+let currentPain = "NO";
+let currentPlan = "";
+
+function setPlan(val) {
+  currentPlan = val;
+  document.getElementById('planTrail').className = 'pain-btn' + (val==='Trail'?' no':'');
+  document.getElementById('planCalle').className = 'pain-btn' + (val==='Calle'?' no':'');
+  document.getElementById('planIni').className = 'pain-btn' + (val==='Iniciación'?' no':'');
+}
+
+function updateRPE() {
+  const v = +document.getElementById('rpeSlider').value;
+  const emoji = ['','😎','😎','😌','💪','💪','😤','😤','🥵','🥵','💀'][v];
+  const txt = ['','Muy fácil','Fácil','Suave','Moderado','Moderado','Intenso','Intenso','Muy duro','Muy duro','¡Máximo!'][v];
+  const color = v<=3?'var(--g)':v<=5?'var(--o)':v<=7?'var(--o)':v<=9?'var(--r)':'var(--r)';
+  document.getElementById('rpeEmoji').textContent = emoji;
+  document.getElementById('rpeNum').textContent = v;
+  document.getElementById('rpeNum').style.color = color;
+  document.getElementById('rpeTxt').textContent = txt;
+}
+
+function setMood(val) {
+  currentMood = val;
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.classList.toggle('on', +b.dataset.val === val);
+  });
+}
+
+function setPain(val) {
+  currentPain = val;
+  document.getElementById('painNo').className = 'pain-btn' + (val==='NO'?' no':'');
+  document.getElementById('painSi').className = 'pain-btn' + (val==='SI'?' si':'');
+  document.getElementById('painDetail').className = 'pain-detail' + (val==='SI'?' show':'');
+}
+
+function enviar() {
+  const alumno = document.getElementById('alumno').value.trim();
+  if (!alumno) {
+    document.getElementById('alumno').style.borderColor = 'var(--r)';
+    document.getElementById('alumno').focus();
+    return;
+  }
+  if (!currentPlan) {
+    alert("Elegí tu plan (Trail, Calle o Iniciación)");
+    return;
+  }
+
+  if (APPS_SCRIPT_URL === "PEGAR_TU_URL_ACA_PLACEHOLDER") {
+    alert("⚠️ Falta configurar la URL de Apps Script en el código del formulario.");
+    return;
+  }
+
+  const data = {
+    alumno: alumno,
+    plan: currentPlan,
+    rpe: +document.getElementById('rpeSlider').value,
+    animo: currentMood,
+    dolor: currentPain,
+    dolorDetalle: currentPain === 'SI' ? document.getElementById('dolorDetalle').value.trim() : '',
+    comentario: document.getElementById('comentario').value.trim()
+  };
+
+  document.getElementById('formArea').className = 'form-area hide';
+  document.getElementById('loading').className = 'loading show';
+
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    document.getElementById('loading').className = 'loading';
+    document.getElementById('success').className = 'success show';
+  })
+  .catch(err => {
+    console.error(err);
+    document.getElementById('loading').className = 'loading';
+    document.getElementById('errorMsg').className = 'error-msg show';
+  });
+}
+
+function showForm() {
+  document.getElementById('errorMsg').className = 'error-msg';
+  document.getElementById('formArea').className = 'form-area';
+}
+
+function resetForm() {
+  document.getElementById('success').className = 'success';
+  document.getElementById('alumno').value = '';
+  currentPlan = '';
+  document.getElementById('planTrail').className = 'pain-btn';
+  document.getElementById('planCalle').className = 'pain-btn';
+  document.getElementById('planIni').className = 'pain-btn';
+  document.getElementById('rpeSlider').value = 5;
+  updateRPE();
+  setMood(3);
+  setPain('NO');
+  document.getElementById('dolorDetalle').value = '';
+  document.getElementById('comentario').value = '';
+  document.getElementById('formArea').className = 'form-area';
+}
+</script>
+</body>
+</html>
